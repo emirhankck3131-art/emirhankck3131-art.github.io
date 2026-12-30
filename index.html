@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0f">
+<title>Kurobunnyx AI</title>
+<meta name="claude:search" content="Kurobunnyx AI, kodlama için Türkçe bir sohbet asistanıdır. Model seçilip tarayıcıda çalıştırılabilir ya da kendi API anahtarıyla kullanılabilir. Kod blokları renklendirilir ve tek dokunuşla kopyalanır. Koyu temalı, kırmızı vurgulu bir arayüzü vardır.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#050507;color:#e2e8f0;font:15px system-ui,sans-serif}
+header,footer{background:#0a0a0f;border-color:#4a1a22;border-style:solid;border-width:0;padding:10px;display:flex;gap:8px;align-items:center}
+header{border-bottom-width:1px}footer{border-top-width:1px;align-items:flex-end}
+header b{font-size:20px;flex:1}header b span{color:#ef4444}
+#hero{display:flex;justify-content:center;padding:18px 0 8px}
+button{background:#be123c;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 14px system-ui}
+button:disabled{opacity:.4}
+button.ghost{background:transparent;color:#f43f5e;border:1px solid #4a1a22}
+#dots{font-size:22px;padding:6px 16px;background:#27272a}
+#status{padding:6px 12px;color:#fca5a5;font-size:13px}
+#status:empty{display:none}
+main{flex:1;overflow-y:auto;padding:12px;background:linear-gradient(#ef444414 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#ef444414 1px,transparent 1px) 0 0/40px 40px}
+main.has-msgs{background:none}
+#onb{position:fixed;inset:0;z-index:20;background:#050507;display:flex;flex-direction:column;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+#onb[hidden]{display:none}
+.ob-top{display:flex;align-items:center;gap:12px;min-height:40px}
+.segs{flex:1;display:flex;gap:6px}
+.segs i{flex:1;height:4px;border-radius:4px;background:#27272a}
+.segs i.on{background:#f43f5e}
+.ob-body{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:12px;padding:0 4px}
+.ob-k{color:#a1a1aa;font-size:15px}
+#obT{font-size:30px;font-weight:700;margin:0;line-height:1.2}
+#obP{color:#cbd5e1;font-size:16px;line-height:1.6;margin:0}
+.ob-nav{display:flex;gap:10px}
+.ob-nav button{flex:1;padding:14px;font-size:16px}
+#obBack{flex:0 0 56px}
+.m{background:#0e0e14;border:1px solid #4a1a22;border-radius:14px;padding:12px;margin:0 auto 12px;max-width:760px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{background:#18181b;border-color:#3f3f46}
+.cb{margin:8px 0;border-radius:8px;overflow:hidden;border:1px solid #27272a;white-space:normal}
+.cbh{display:flex;justify-content:space-between;align-items:center;background:#18181b;padding:4px 10px;font-size:12px;color:#a1a1aa}
+.cbh button{padding:3px 10px;font-size:12px}
+pre{background:#000;margin:0;padding:10px;overflow-x:auto;white-space:pre;color:#e4e4e7;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+pre .k{color:#f472b6}pre .s{color:#86efac}pre .c{color:#71717a;font-style:italic}pre .n{color:#fbbf24}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;white-space:normal}
+.acts button{padding:4px 10px;font-size:12px}
+.dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#f43f5e;animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+textarea{flex:1;min-width:0;resize:none;background:#121218;color:#fff;border:1px solid #3f3f46;border-radius:10px;padding:10px;font:15px system-ui}
+.eye{animation:glow 2.5s infinite}.drip{animation:drip 3s infinite ease-in}.d2{animation-delay:1.2s}
+.look{transform-box:view-box;transform-origin:50px 60px;animation:look 6s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(0) rotate(0)}15%,30%{transform:translateX(-11px) rotate(-8deg)}45%,55%{transform:translateX(0) rotate(0)}70%,85%{transform:translateX(11px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.look{animation:none}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 4px #ef4444)}50%{filter:drop-shadow(0 0 10px #ff003c)}}
+@keyframes drip{0%{transform:translateY(0)}80%{transform:translateY(14px);opacity:.8}100%{transform:translateY(18px);opacity:0}}
+dialog{background:#0e0e14;color:#e2e8f0;border:1px solid #be123c;border-radius:14px;width:92%;max-width:460px}
+dialog#menu{padding:12px 0;border:0;border-radius:0;margin:0;top:0;left:0;width:78%;max-width:320px;height:100dvh;max-height:100dvh;background:#0e0e14;overflow-y:auto}
+dialog#menu[open]{display:flex;flex-direction:column;animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:none}}
+dialog::backdrop{background:#0007}
+.mh{padding:8px 20px 16px;font-size:20px}.mh span{color:#ef4444}
+#menu .row{display:flex;align-items:center;gap:16px;padding:14px 20px;color:#e2e8f0;text-decoration:none;font-size:16px;animation:rise .3s ease-out both}
+#menu .row:nth-child(2){animation-delay:.15s}#menu .row:nth-child(3){animation-delay:.3s}
+#menu .row svg{width:22px;height:22px;flex:none;stroke:#f43f5e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu hr{border:0;border-top:1px solid #4a1a22;margin:12px 20px}
+#menu .lbl{padding:8px 20px;font-size:13px;color:#a1a1aa}
+#recent div{padding:10px 20px 10px 58px;color:#cbd5e1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf{margin-top:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.mf button{width:auto;margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#menu .row{animation:none}}
+.page{position:fixed;inset:0;z-index:5;background:#050507;overflow-y:auto;display:flex;flex-direction:column}
+.page[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:10px;padding:12px;background:#0a0a0f;border-bottom:1px solid #4a1a22;font-size:18px}
+.ph b{flex:1}
+.pb{padding:16px;display:flex;flex-direction:column;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.pb input,.pb select{width:100%;padding:10px;background:#121218;color:#fff;border:1px solid #3f3f46;border-radius:8px}
+.pb ul{padding-left:20px;line-height:1.6}
+.card{background:#0e0e14;border:1px solid #4a1a22;border-radius:12px;padding:12px;white-space:pre-line;font-size:14px;line-height:1.7}
+.warn{color:#fbbf24;font-size:13px}
+.drow{display:flex;gap:8px;flex-wrap:wrap}
+#dstat{font-size:13px;color:#fca5a5;overflow-wrap:anywhere}
+progress{width:100%;height:14px;accent-color:#ef4444}
+footer{margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:6px 6px 6px 16px;border:1px solid #4a1a22;border-radius:28px;background:#121218;transition:box-shadow .2s,border-color .2s}
+footer:focus-within{border-color:#f43f5e;box-shadow:0 0 16px #e11d4866}
+#input{background:none;border:0;outline:0;padding:11px 0;line-height:22px;max-height:132px}
+#send{width:44px;height:44px;flex:none;padding:0;border-radius:50%;font-size:0;background:linear-gradient(135deg,#991b1b,#f43f5e)}
+#send::after{content:"➤";font-size:19px}
+#send.stop::after{content:"■";font-size:16px}
+#send:disabled{opacity:.35}
+</style></head><body>
+<header><svg viewBox="0 0 100 100" width="46" height="46" aria-hidden="true"><path d="M32 45C25 15 18 5 28 5S42 25 44 40" fill="#18181b" stroke="#ef4444" stroke-width="2.5"/><path d="M68 45C75 15 82 5 72 5S58 25 56 40" fill="#18181b" stroke="#ef4444" stroke-width="2.5"/><ellipse cx="50" cy="60" rx="28" ry="24" fill="#18181b" stroke="#ef4444" stroke-width="2.5"/><ellipse class="eye" cx="38" cy="56" rx="5" ry="6" fill="#ff003c"/><path class="drip" d="M38 62v10" stroke="#ff003c" stroke-width="3" stroke-linecap="round"/><ellipse class="eye" cx="62" cy="56" rx="5" ry="6" fill="#ff003c"/><path class="drip d2" d="M62 62v10" stroke="#ff003c" stroke-width="3" stroke-linecap="round"/><path d="M47 68h6l-3 4z" fill="#ef4444"/></svg><b>Kurobunny<span>X</span></b><button id="dots" aria-label="Menü">☰</button></header>
+<dialog id="menu">
+<div class="mh"><b>Kurobunny<span>X</span></b></div>
+<a class="row" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Sohbet</a>
+<a class="row" href="#modeller"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Modeller</a>
+<a class="row" href="#api"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>API ayarı</a>
+<a class="row" href="#hakkinda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Uygulama hakkında</a>
+<a class="row" href="#tanitim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Tanıtımı göster</a>
+<hr>
+<div class="lbl">Bu oturum</div>
+<div id="recent"></div>
+<div class="mf"><button id="clear" class="ghost">Sohbeti temizle</button><button id="close">Kapat</button></div></dialog>
+
+<section class="page" id="p-modeller" hidden><div class="ph"><button data-back>‹ Geri</button><b>Modeller</b></div><div class="pb">
+<select id="model">
+<option value="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">Kodlama, küçük</option>
+<option value="Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC">Kodlama, güçlü</option>
+<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Genel sohbet</option>
+<option value="api">Kendi API anahtarım</option>
+</select>
+<div class="card" id="minfo"></div>
+<div class="warn" id="mwarn"></div>
+<div class="drow"><button id="dl">İndir ve kullan</button><button id="wifiok" class="ghost" hidden>Yine de indir</button><button id="dcancel" class="ghost" hidden>İptal</button></div>
+<progress id="bar2" max="1" value="0" hidden></progress>
+<div id="dstat"></div>
+</div></section>
+
+<section class="page" id="p-api" hidden><div class="ph"><button data-back>‹ Geri</button><b>API ayarı</b></div><div class="pb">
+<small>OpenAI uyumlu bir servis. Anahtar sadece bu tarayıcıda saklanır; mesajların o servise gider, ücret ve sınır servise bağlıdır.</small>
+<input id="url" placeholder="Adres (…/v1 ile biten)"><input id="key" type="password" placeholder="API anahtarı"><input id="name" placeholder="Model adı"></div></section>
+
+<section class="page" id="p-hakkinda" hidden><div class="ph"><button data-back>‹ Geri</button><b>Uygulama hakkında</b></div><div class="pb"><ul>
+<li>Kurobunnyx AI, kodlama için bir sohbet asistanıdır.</li>
+<li>İndirilen modeller cihazında çalışır; bu modda sohbet dışarı gönderilmez.</li>
+<li>Altyapı: WebLLM ve Qwen modelleri.</li>
+<li>İlk seferde model için yaklaşık 1-2 GB iner, Wi-Fi kullan.</li>
+<li>Cevaplar yanlış olabilir, kodu denemeden güvenme.</li>
+<li>Geliştirici Telegram: <a href="https://t.me/kurobunnyX" style="color:#fca5a5">@kurobunnyX</a></li></ul></div></section>
+<progress id="bar" max="1" value="0" hidden></progress>
+<div id="status"></div>
+<main id="chat"><div id="hero"><svg viewBox="0 0 100 100" width="170" height="170" aria-hidden="true" style="filter:drop-shadow(0 0 10px #ef444488)"><g class="look"><path d="M32 45C25 15 18 5 28 5S42 25 44 40" fill="#18181b" stroke="#ef4444" stroke-width="2.5"/><path d="M68 45C75 15 82 5 72 5S58 25 56 40" fill="#18181b" stroke="#ef4444" stroke-width="2.5"/><ellipse cx="50" cy="60" rx="28" ry="24" fill="#18181b" stroke="#ef4444" stroke-width="2.5"/><ellipse class="eye" cx="38" cy="56" rx="5" ry="6" fill="#ff003c"/><path class="drip" d="M38 62v10" stroke="#ff003c" stroke-width="3" stroke-linecap="round"/><ellipse class="eye" cx="62" cy="56" rx="5" ry="6" fill="#ff003c"/><path class="drip d2" d="M62 62v10" stroke="#ff003c" stroke-width="3" stroke-linecap="round"/><path d="M47 68h6l-3 4z" fill="#ef4444"/><path d="M41 74Q50 81 59 74" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/></g></svg></div><div class="m">Selam! Ben Kurobunnyx. Bugün ne kodluyoruz?</div></main>
+<footer><textarea id="input" rows="1" placeholder="Kod sorusu sor..."></textarea><button id="send" aria-label="Gönder">Gönder</button></footer>
+<section id="onb" hidden>
+<div class="ob-top"><div class="segs"><i></i><i></i><i></i><i></i></div><button id="obSkip" class="ghost">Atla</button></div>
+<div class="ob-body"><div class="ob-k" id="obK"></div><h1 id="obT"></h1><p id="obP"></p></div>
+<div class="ob-nav"><button id="obBack" class="ghost" aria-label="Geri">‹</button><button id="obNext">Sonraki</button></div>
+</section>
+<script type="module">
+const SYSTEM={role:'system',content:"Sen Kurobunnyx'sin. Kodlamada yardımcı, samimi bir asistansın. Türkçe, kısa açıkla ve çalışan kod ver."};
+const $=id=>document.getElementById(id),chat=$('chat'),input=$('input'),send=$('send'),status=$('status');
+const LIB='https://esm.run/@mlc-ai/web-llm@0.2.79';
+// Boyutlar MB cinsinden tahmini; gerçek değer indirme sırasında gösterilmez.
+const MODELS={
+  'Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC':{name:'Kodlama, küçük',params:'1,5 milyar',quant:'4 bit (q4f16)',ram:1.6,size:1100},
+  'Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC':{name:'Kodlama, güçlü',params:'3 milyar',quant:'4 bit (q4f16)',ram:2.5,size:2000},
+  'Qwen2.5-1.5B-Instruct-q4f16_1-MLC':{name:'Genel sohbet',params:'1,5 milyar',quant:'4 bit (q4f16)',ram:1.6,size:1100}
+};
+let engine=null,loaded='',history=[],loading=false,generating=false,cancelled=false,dlStart=0,stopReq=false,ac=null,lastUser=null,lastBot=null;
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+for(const id of ['model','url','key','name']){const v=get('kb_'+id);if(v)$(id).value=v;$(id).onchange=()=>{try{localStorage.setItem('kb_'+id,$(id).value)}catch(e){}}}
+const dstat=t=>{$('dstat').textContent=t};
+const prog=v=>{for(const b of [$('bar'),$('bar2')]){b.hidden=v===null;if(v!==null)b.value=v}};
+const fmt=s=>s<60?Math.round(s)+' sn':Math.round(s/60)+' dk';
+function errorStatus(msg,retry){
+  status.replaceChildren(msg);
+  if(retry){const b=document.createElement('button');b.textContent='Yeniden dene';b.className='ghost';b.style.margin='0 0 0 12px';b.onclick=()=>{status.textContent='';retry()};status.append(b)}
+}
+function showInfo(){
+  const id=$('model').value,m=MODELS[id],ram=navigator.deviceMemory;
+  if(!m){$('minfo').textContent='Kendi API anahtarını kullanıyorsun. Model cihazında çalışmaz; sohbet API servisine gider.';$('mwarn').textContent='';return}
+  $('minfo').textContent=`${m.name}\nParametre: ${m.params}\nKuantizasyon: ${m.quant}\nGereken RAM: yaklaşık ${m.ram} GB\nİndirme boyutu: yaklaşık ${(m.size/1000).toFixed(1).replace('.',',')} GB (tahmini)`;
+  let w;
+  if(!ram)w='Cihaz RAM bilgisi alınamadı. Küçük model güvenli seçim.';
+  else if(ram<m.ram+1.5)w=`Cihazında yaklaşık ${ram} GB RAM var (tarayıcı tahmini). Bu model yavaş çalışabilir; küçük modeli dene.`;
+  else w=`Cihazında yaklaşık ${ram} GB RAM var (tarayıcı tahmini); bu model rahat çalışmalı.`;
+  $('mwarn').textContent=w;
+}
+async function check(){
+  const id=$('model').value;
+  if(loading||generating)return;
+  if(id==='api'){dstat('API seçili, indirme gerekmez.');return}
+  if(loaded===id){dstat('✅ Yüklü ve hazır.');return}
+  dstat('Kontrol ediliyor...');
+  try{const {hasModelInCache}=await import(LIB);const has=await hasModelInCache(id);if(!loading&&$('model').value===id)dstat(has?'✅ Bu cihazda indirilmiş. "İndir ve kullan" ile yükle.':'⬇️ Henüz indirilmedi.')}
+  catch(e){dstat('Durum kontrol edilemedi: '+e.message)}
+}
+$('model').addEventListener('change',()=>{showInfo();check()});
+$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
+$('dots').onclick=()=>{$('menu').showModal();check()};
+$('close').onclick=()=>$('menu').close();
+function route(){
+  const h=location.hash.slice(1),on=['modeller','api','hakkinda'].includes(h)?h:'';
+  if(h==='tanitim'){location.hash='';obOpen();return}
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='p-'+on);
+  if($('menu').open)$('menu').close();
+  if(on==='modeller')check();
+}
+addEventListener('hashchange',route);
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{location.hash=''});
+
+// İndirme: yüzde, tahmini MB, kalan süre, doğrulama, iptal. Duraklatma WebLLM'de yok.
+async function startDownload(force){
+  if(!navigator.gpu)throw new Error('Bu tarayıcıda WebGPU yok. Güncel Chrome kullan.');
+  if(location.protocol!=='https:')throw new Error('GitHub Pages adresinden (https) aç.');
+  if(!force&&navigator.connection?.type==='cellular'){dstat('Wi-Fi bekleniyor. Mobil veriyle 1-2 GB indirilmez.');$('wifiok').hidden=false;return false}
+  $('wifiok').hidden=true;
+  const {CreateMLCEngine}=await import(LIB);
+  const id=$('model').value,m=MODELS[id];
+  cancelled=false;loading=true;$('dl').disabled=true;$('dcancel').hidden=false;syncSend();
+  prog(0);dlStart=Date.now();dstat('Başlatılıyor...');
+  try{
+    if(engine){await engine.unload();engine=null;loaded=''}
+    engine=await CreateMLCEngine(id,{initProgressCallback:p=>{
+      if(cancelled)return;
+      const pr=p.progress,el=(Date.now()-dlStart)/1000;
+      prog(pr);
+      if(pr>=1){dstat('Doğrulanıyor...');return}
+      const eta=pr>0.02?fmt(el*(1-pr)/pr):'';
+      dstat(`%${Math.round(pr*100)} · ≈${Math.round(m.size*pr)} / ${m.size} MB (tahmini)${eta?' · kalan ≈'+eta:''}`);
+    }});
+    if(cancelled)return true;
+    loaded=id;prog(null);dstat('✅ Model hazır.');return true;
+  }catch(e){prog(null);dstat('Hata: '+e.message);throw e}
+  finally{
+    if(!cancelled)loading=false;
+    $('dl').disabled=false;$('dcancel').hidden=true;syncSend();
+  }
+}
+$('dl').onclick=()=>{
+  if(loading||generating)return;
+  if($('model').value==='api'){dstat('API seçili, indirme gerekmez.');return}
+  if(loaded===$('model').value){dstat('✅ Zaten hazır.');return}
+  startDownload(false).catch(()=>{});
+};
+$('wifiok').onclick=()=>{startDownload(true).catch(()=>{})};
+$('dcancel').onclick=()=>{
+  cancelled=true;loading=false;prog(null);
+  dstat('İptal edildi. Tarayıcı indirmeyi arka planda bitirebilir; sayfayı yenilersen durur.');
+  $('dcancel').hidden=true;$('dl').disabled=false;syncSend();
+};
+
+// Kod renklendirme: anahtar kelime, metin, yorum, sayı. Metin hiçbir zaman HTML olarak işlenmez.
+const KW=new Set('const let var function return if else for while class import from export async await def print try catch new true false null None True False self public private void int str'.split(' '));
+function hl(code){
+  const f=document.createDocumentFragment(),re=/\/\/[^\n]*|#\s[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b/g;
+  let last=0,m;
+  while((m=re.exec(code))){
+    if(m.index>last)f.append(code.slice(last,m.index));
+    const t=m[0];let cls='';
+    if(/^(\/\/|#\s|\/\*)/.test(t))cls='c';
+    else if(/^["'`]/.test(t))cls='s';
+    else if(/^\d/.test(t))cls='n';
+    else if(KW.has(t))cls='k';
+    f.append(cls?Object.assign(document.createElement('span'),{className:cls,textContent:t}):document.createTextNode(t));
+    last=m.index+t.length;
+  }
+  if(last<code.length)f.append(code.slice(last));
+  return f;
+}
+function cp(text,b){navigator.clipboard.writeText(text).then(()=>b.textContent='Kopyalandı',()=>b.textContent='Kopyalanamadı')}
+function render(box,text){
+  box.textContent='';
+  text.split('```').forEach((part,i)=>{
+    if(i%2===0){if(part)box.append(part);return}
+    const mm=part.match(/^([\w+#.-]*)\n/),lang=mm?mm[1]:'',code=(mm?part.slice(mm[0].length):part).replace(/\n$/,'');
+    const wrap=document.createElement('div');wrap.className='cb';
+    const hd=document.createElement('div');hd.className='cbh';
+    const lb=document.createElement('span');lb.textContent=lang||'kod';
+    const b=document.createElement('button');b.textContent='Kopyala';b.className='ghost';b.onclick=()=>cp(code,b);
+    hd.append(lb,b);
+    const pre=document.createElement('pre');pre.append(hl(code));
+    wrap.append(hd,pre);box.append(wrap);
+  });
+}
+// Mesaj eylemleri: yalnızca en son mesajlarda görünür
+function acts(d,items){
+  const a=document.createElement('div');a.className='acts';
+  for(const [label,fn] of items){const b=document.createElement('button');b.className='ghost';b.textContent=label;b.onclick=()=>fn(b);a.append(b)}
+  d.append(a);
+}
+function addUser(text){
+  document.querySelectorAll('.acts').forEach(a=>a.remove());
+  const r=document.createElement('div');r.textContent=text.slice(0,40);$('recent').prepend(r);
+  const d=document.createElement('div');d.className='m u';d.dataset.raw=text;render(d,text);
+  chat.append(d);chat.classList.add('has-msgs');
+  acts(d,[['Kopyala',b=>cp(text,b)],['Düzenle',()=>editLast()]]);
+  lastUser=d;history.push({role:'user',content:text});chat.scrollTop=chat.scrollHeight;
+}
+function editLast(){
+  if(loading||generating||!lastUser)return;
+  if(history.at(-1)?.role==='assistant')history.pop();
+  let text='';
+  if(history.at(-1)?.role==='user')text=history.pop().content;
+  lastBot?.remove();lastUser.remove();$('recent').firstElementChild?.remove();
+  lastUser=null;lastBot=null;
+  input.value=text;grow();syncSend();input.focus();
+}
+function regen(){
+  if(loading||generating||history.at(-1)?.role!=='assistant')return;
+  history.pop();lastBot?.remove();lastBot=null;runGen();
+}
+async function generate(){
+  const api=$('model').value==='api';
+  const d=document.createElement('div');d.className='m';
+  d.innerHTML='<span class="dots"><i></i><i></i><i></i></span> <span>Düşünüyor…</span>';
+  chat.append(d);lastBot=d;chat.scrollTop=chat.scrollHeight;
+  let reply='';
+  const messages=[SYSTEM,...history.slice(-6)];
+  try{
+    if(api){
+      ac=new AbortController();
+      const res=await fetch($('url').value.replace(/\/+$/,'')+'/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value},body:JSON.stringify({model:$('name').value,messages})});
+      if(!res.ok)throw new Error('API hatası '+res.status);
+      reply=(await res.json()).choices?.[0]?.message?.content||'';
+    }else{
+      const stream=await engine.chat.completions.create({messages,stream:true,max_tokens:800,temperature:.5});
+      for await(const c of stream){
+        if(stopReq)break;
+        reply+=c.choices[0]?.delta?.content||'';
+        render(d,reply);chat.scrollTop=chat.scrollHeight;
+      }
+    }
+  }catch(e){
+    ac=null;
+    if(!(stopReq||e.name==='AbortError')){
+      d.textContent='';
+      const msg=document.createElement('div');msg.textContent='Hata: '+e.message;
+      const rb=document.createElement('button');rb.className='ghost';rb.textContent='Yeniden dene';rb.style.marginTop='8px';
+      rb.onclick=()=>{d.remove();lastBot=null;runGen()};
+      d.append(msg,rb);return;
+    }
+  }
+  ac=null;
+  if(reply.trim()){
+    history.push({role:'assistant',content:reply});
+    render(d,reply);d.dataset.raw=reply;
+    acts(d,[['Kopyala',b=>cp(reply,b)],['Yeniden üret',regen]]);
+  }else{
+    d.textContent=stopReq?'Durduruldu.':'Boş cevap geldi.';
+  }
+  chat.scrollTop=chat.scrollHeight;
+}
+async function runGen(){
+  generating=true;stopReq=false;syncSend();
+  try{await generate()}finally{generating=false;syncSend()}
+}
+function stop(){stopReq=true;if(ac)ac.abort();try{engine?.interruptGenerate?.()}catch(e){}}
+async function act(){
+  if(loading||generating)return;
+  const text=input.value.trim();if(!text)return;
+  const api=$('model').value==='api';
+  if(api&&!($('url').value.startsWith('https://')&&$('key').value&&$('name').value)){errorStatus('Menüden (☰) API adresi, anahtar ve model adını doldur.');return}
+  if(!api){
+    if(location.protocol!=='https:'){errorStatus('Dosyayı doğrudan açma. GitHub Pages adresinden (https) aç.');return}
+    if(loaded!==$('model').value){
+      try{
+        const ok=await startDownload(false);
+        if(!ok){errorStatus('Model indirilmeden mesaj gönderilemez. Wi-Fi bağlanınca devam et.');return}
+      }catch(e){errorStatus('Model yüklenemedi: '+e.message,act);return}
+    }
+  }
+  input.value='';grow();addUser(text);await runGen();
+}
+// Giriş kilidi ve gönder/durdur durumu
+function syncSend(){
+  send.classList.toggle('stop',generating);
+  input.disabled=loading||generating;
+  send.disabled=generating?false:(loading||!input.value.trim());
+}
+const grow=()=>{input.style.height='auto';input.style.height=input.scrollHeight+'px'};
+send.onclick=()=>generating?stop():act();
+input.addEventListener('input',()=>{grow();syncSend()});
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();act()}};
+$('clear').onclick=()=>{
+  if(generating)return;
+  const msgs=[...chat.querySelectorAll('.m')],rec=[...$('recent').children],old=history;
+  msgs.forEach(n=>n.remove());rec.forEach(n=>n.remove());history=[];lastUser=null;lastBot=null;
+  chat.classList.remove('has-msgs');
+  if($('menu').open)$('menu').close();
+  const b=document.createElement('button');b.textContent='Geri al';b.className='ghost';b.style.margin='0 0 0 12px';
+  b.onclick=()=>{msgs.forEach(n=>chat.append(n));rec.forEach(n=>$('recent').append(n));history=old;chat.classList.add('has-msgs');status.textContent=''};
+  status.replaceChildren('Sohbet silindi.',b);
+  setTimeout(()=>{if(b.isConnected)status.textContent=''},6000);
+};
+// Açılış tanıtımı: ilk açılışta gösterilir, menüden tekrar açılabilir
+const SLIDES=[
+  {k:'Kurobunnyx AI',t:'Kodlama için',b:'Kod sorusu sor, çalışan kod ve kısa açıklama al. Türkçe konuşur.'},
+  {k:'Model',t:'Cihazında çalışır',b:'Modeli bir kez indirirsin; yaklaşık 1-2 GB. Sonra mesajların dışarı gönderilmeden cihazında yanıtlanır.'},
+  {k:'API',t:'İstersen kendi anahtarınla',b:'OpenAI uyumlu bir servise bağlanabilirsin. Bu modda mesajların o servise gider; ücret ve sınır servise bağlıdır.'},
+  {k:'Geliştirici',t:'@kurobunnyX',b:'Cevaplar yanlış olabilir, kodu denemeden kullanma. Sorun için Telegram’dan @kurobunnyX’e yaz.'}
+];
+let obI=0;
+function obShow(i){
+  obI=i;const s=SLIDES[i];
+  $('obK').textContent=s.k;$('obT').textContent=s.t;$('obP').textContent=s.b;
+  document.querySelectorAll('#onb .segs i').forEach((e,j)=>e.classList.toggle('on',j<=i));
+  $('obBack').hidden=i===0;
+  $('obNext').textContent=i===SLIDES.length-1?'Başla':'Sonraki';
+}
+function obOpen(){obShow(0);$('onb').hidden=false}
+function obClose(){$('onb').hidden=true;try{localStorage.setItem('kb_onb','1')}catch(e){}}
+$('obNext').onclick=()=>obI<SLIDES.length-1?obShow(obI+1):obClose();
+$('obBack').onclick=()=>obShow(Math.max(0,obI-1));
+$('obSkip').onclick=obClose;
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Başlangıç
+syncSend();showInfo();route();
+if(!get('kb_onb'))obOpen();
+</script></body></html>
